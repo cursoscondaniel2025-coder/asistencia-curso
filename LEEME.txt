@@ -1,0 +1,28 @@
+ASISTENCIA Y VALORACIÓN · Aplicación web instalable
+DAPEN Centro de Estudios · www.dapencentroestudios.com
+
+Contenido de la carpeta
+- index.html ........... la aplicación
+- manifest.json ........ nombre, colores e icono para instalarla
+- service-worker.js .... guarda la aplicación para usarla sin conexión
+- icono-512.png ........ icono de 512 × 512 píxeles
+
+Publicar en Netlify Drop
+1. Descomprime este ZIP.
+2. Entra en https://app.netlify.com/drop
+3. Arrastra la carpeta completa «Asistencia-y-valoracion» a la página.
+4. Netlify te da una dirección que empieza por https://. Esa es la dirección de tu aplicación.
+   Para que no caduque, crea una cuenta gratuita y reclama el sitio cuando Netlify te lo ofrezca.
+
+Instalar desde Microsoft Edge (ordenador)
+1. Abre la dirección de Netlify en Edge.
+2. Pulsa el icono de instalar que aparece en la barra de direcciones, o el menú «···» > Aplicaciones > Instalar este sitio como una aplicación.
+3. Confirma con «Instalar». La aplicación se abre en su propia ventana y queda en el menú Inicio.
+
+Instalar en el móvil
+- Android (Edge o Chrome): menú > «Añadir al teléfono» o «Instalar aplicación».
+- iPhone (Safari): botón Compartir > «Añadir a pantalla de inicio».
+
+Importante
+- Los datos se guardan solo en el dispositivo donde se rellenan.
+- Si cambias algún archivo, sube la versión en service-worker.js (asistencia-v1 → asistencia-v2) y vuelve a arrastrar la carpeta a Netlify.

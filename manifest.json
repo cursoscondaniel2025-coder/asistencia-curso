@@ -1,0 +1,17 @@
+{
+  "name": "Asistencia y valoración",
+  "short_name": "Asistencia",
+  "description": "Registro de la asistencia y la valoración de las sesiones de un curso.",
+  "lang": "es-ES",
+  "id": "./",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#ffffff",
+  "theme_color": "#2E7D32",
+  "icons": [
+    { "src": "icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
