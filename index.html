@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Asistencia">
 <title>Asistencia y valoración</title>
-<meta name="claude:search" content="Aplicación para registrar la asistencia y la valoración de una sesión formativa. El formador escribe el curso, la fecha y la lista de participantes; cada participante marca si asiste, puntúa la sesión de 1 a 5 y puede dejar un comentario. Arriba se muestra un resumen con el porcentaje de asistencia, la valoración media y un gráfico de barras con la nota de cada participante, y el registro se descarga en Excel. Diseño limpio en verde y naranja con botones grandes, parecido a una hoja de firmas o una encuesta de satisfacción.">
+<meta name="claude:search" content="Aplicación para registrar la asistencia y la valoración de una sesión formativa. El formador escribe el curso, la fecha y la lista de participantes; cada participante marca si asiste, puntúa la sesión de 1 a 5 y puede dejar un comentario. Arriba se muestra un resumen con el porcentaje de asistencia, la valoración media y un gráfico de barras con la nota de cada participante, y el registro se descarga en Excel y puede enviarse a una hoja de Google Sheets. Diseño limpio en verde y naranja con botones grandes, parecido a una hoja de firmas o una encuesta de satisfacción.">
 <style>
 /* VOZ: clara y amable, de aula
    IDEA: hoja de firmas y encuesta de satisfacción en una sola página
@@ -150,12 +150,13 @@ label.f input,label.f textarea,.add input{display:block;width:100%;margin-top:6p
 .toast[hidden]{display:none}
 .toast button{background:var(--o);color:#1d1003;min-height:44px}
 footer{padding:20px 0 90px;text-align:center}
+#sync{display:block;margin-bottom:6px;font-weight:bold;color:var(--gt)}#sync.pend{color:var(--ot)}#sync:empty{display:none}
 </style>
 <section class="blk" aria-labelledby="tCom">
   <h2 id="tCom">3. Comentarios recibidos</h2>
   <ul class="coms" id="coms"></ul>
 </section>
-<footer class="small">Los datos se guardan solo en este dispositivo y en este navegador.<br>DAPEN Centro de Estudios · www.dapencentroestudios.com</footer>
+<footer class="small"><span id="sync" role="status"></span><span id="avisoLocal">Los datos se guardan solo en este dispositivo y en este navegador.</span><br>DAPEN Centro de Estudios · www.dapencentroestudios.com</footer>
 </main>
 <div class="toast" id="toast" hidden role="status"><span id="tTxt"></span><button id="tBtn">Deshacer</button></div>
 
@@ -173,6 +174,40 @@ const ETIQ=['','Muy mala','Mejorable','Correcta','Buena','Excelente'];
 let st={curso:'',fecha:hoy(),parts:[],sig:1};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.parts))st=Object.assign(st,s)}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const nuevoId=()=>{try{return crypto.randomUUID()}catch(e){return Date.now().toString(36)+Math.random().toString(36).slice(2)}};
+if(!st.sesion){st.sesion=nuevoId();save()}
+
+/* Envío a Google Sheets: pega aquí la dirección de la aplicación web de Apps Script */
+const SHEETS_URL='https://script.google.com/macros/s/AKfycbzzkhYls7afBEgU4eY5DjZgjRbvIrysT5Tg9Bfwk9P4Jdtdp5ow6x5Kz1LVIlS4f7tb/exec';
+const OUT='dapen-asistencia-pendientes-v1';
+let pend={};try{pend=JSON.parse(localStorage.getItem(OUT))||{}}catch(e){}
+const savePend=()=>{try{localStorage.setItem(OUT,JSON.stringify(pend))}catch(e){}};
+const registro=(p,elim)=>({clave:st.sesion+'-'+p.id,curso:st.curso.trim(),fecha:st.fecha,nombre:p.nombre,
+  asistencia:p.asiste===true?'Asiste':p.asiste===false?'No asiste':'Sin marcar',
+  nota:p.asiste===true&&p.nota?p.nota:'',comentario:p.asiste===true?(p.com||'').trim():'',eliminado:!!elim});
+let tEnv,enviando=false;
+function programar(ms){clearTimeout(tEnv);tEnv=setTimeout(enviar,ms==null?1500:ms)}
+function encolar(p,elim){if(!SHEETS_URL)return;const x=registro(p,elim);pend[x.clave]=x;savePend();estadoSync();programar()}
+function estadoSync(){
+  const el=$('sync');if(!el)return;
+  if(!SHEETS_URL){el.textContent='';return}
+  $('avisoLocal').textContent='Las respuestas también se envían a la hoja de cálculo del formador.';
+  const n=Object.keys(pend).length;el.classList.toggle('pend',n>0);
+  el.textContent=n?`${n} ${n===1?'cambio pendiente':'cambios pendientes'} de enviar a Google Sheets${navigator.onLine?'':' (sin conexión: se enviarán al volver internet)'}`:'Datos enviados a Google Sheets.';
+}
+async function enviar(){
+  if(!SHEETS_URL||enviando)return;
+  const lote=Object.values(pend).slice(0,200);
+  if(!lote.length||!navigator.onLine){estadoSync();return}
+  enviando=true;let ok=false;
+  try{await fetch(SHEETS_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({registros:lote})});ok=true;
+    lote.forEach(x=>{if(pend[x.clave]===x)delete pend[x.clave]});savePend()}
+  catch(e){}
+  finally{enviando=false;estadoSync();if(Object.keys(pend).length)programar(ok?500:30000)}
+}
+window.addEventListener('online',()=>enviar());
+window.addEventListener('offline',estadoSync);
+setInterval(enviar,60000);
 
 /* Cálculos: asistencia = presentes / total inscritos; media = solo notas de quienes asisten */
 function calc(parts){
@@ -230,14 +265,14 @@ $('tBtn').addEventListener('click',()=>{if(deshacer)deshacer();$('toast').hidden
 function anadir(texto){
   const nombres=texto.split(/\r?\n/).map(s=>s.replace(/\s+/g,' ').trim()).filter(Boolean);
   const ya=new Set(st.parts.map(p=>p.nombre.toLowerCase()));let n=0,rep=0;
-  nombres.forEach(nm=>{nm=nm.slice(0,80);if(ya.has(nm.toLowerCase())){rep++;return}ya.add(nm.toLowerCase());st.parts.push({id:st.sig++,nombre:nm,asiste:null,nota:null,com:''});n++});
+  nombres.forEach(nm=>{nm=nm.slice(0,80);if(ya.has(nm.toLowerCase())){rep++;return}ya.add(nm.toLowerCase());const np={id:st.sig++,nombre:nm,asiste:null,nota:null,com:''};st.parts.push(np);encolar(np);n++});
   save();pintar();
   $('msgLista').textContent=(n?`Se han añadido ${n} ${n===1?'participante':'participantes'}.`:'No se ha añadido ningún nombre nuevo.')+(rep?` ${rep} ya ${rep===1?'estaba':'estaban'} en la lista.`:'');
 }
 
 $('iCurso').value=st.curso;$('iFecha').value=st.fecha;
-$('iCurso').addEventListener('input',e=>{st.curso=e.target.value;save();resumen()});
-$('iFecha').addEventListener('input',e=>{st.fecha=e.target.value;save();resumen()});
+$('iCurso').addEventListener('input',e=>{st.curso=e.target.value;save();resumen();st.parts.forEach(p=>encolar(p))});
+$('iFecha').addEventListener('input',e=>{st.fecha=e.target.value;save();resumen();st.parts.forEach(p=>encolar(p))});
 $('bCargar').addEventListener('click',()=>{anadir($('iLista').value);$('iLista').value=''});
 $('bEjemplo').addEventListener('click',()=>anadir('Ana García\nLuis Martínez\nMarta Ruiz\nJorge Navarro\nLucía Pérez'));
 
@@ -248,20 +283,20 @@ $('parts').addEventListener('click',e=>{
   if(a==='si'){p.asiste=true}
   else if(a==='no'){p.asiste=false;p.nota=null;p.com=''}
   else if(a==='nota'){const n=+b.dataset.n;p.nota=p.nota===n?null:n}
-  else if(a==='del'){const i=st.parts.indexOf(p);st.parts.splice(i,1);save();pintar();aviso(`Se ha quitado a ${p.nombre}.`,()=>{st.parts.splice(i,0,p);save();pintar()});return}
-  save();const y=art.getBoundingClientRect().top;art.outerHTML=tarjeta(p);
+  else if(a==='del'){const i=st.parts.indexOf(p);st.parts.splice(i,1);save();pintar();encolar(p,true);aviso(`Se ha quitado a ${p.nombre}.`,()=>{st.parts.splice(i,0,p);save();pintar();encolar(p)});return}
+  save();encolar(p);const y=art.getBoundingClientRect().top;art.outerHTML=tarjeta(p);
   const nuevo=document.querySelector(`.p[data-id="${p.id}"]`);window.scrollBy(0,nuevo.getBoundingClientRect().top-y);
   const f=nuevo.querySelector(`button[data-a="${a}"]${a==='nota'?`[data-n="${b.dataset.n}"]`:''}`);if(f)f.focus();
   resumen();
 });
 $('parts').addEventListener('input',e=>{
   if(e.target.dataset.a!=='com')return;
-  const p=st.parts.find(x=>x.id===+e.target.closest('.p').dataset.id);if(p){p.com=e.target.value;save();resumen()}
+  const p=st.parts.find(x=>x.id===+e.target.closest('.p').dataset.id);if(p){p.com=e.target.value;save();resumen();encolar(p)}
 });
 
 $('bNueva').addEventListener('click',()=>{
   const previo=JSON.parse(JSON.stringify(st));
-  st={curso:'',fecha:hoy(),parts:[],sig:1};save();$('iCurso').value='';$('iFecha').value=st.fecha;pintar();
+  st={curso:'',fecha:hoy(),parts:[],sig:1,sesion:nuevoId()};save();$('iCurso').value='';$('iFecha').value=st.fecha;pintar();
   aviso('Se ha empezado una sesión nueva.',()=>{st=previo;save();$('iCurso').value=st.curso;$('iFecha').value=st.fecha;pintar()});
 });
 
@@ -353,6 +388,7 @@ $('bExcel').addEventListener('click',()=>{
 });
 
 pintar();
+estadoSync();enviar();
 
 if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('./service-worker.js').catch(()=>{})})}
 }

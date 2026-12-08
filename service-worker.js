@@ -1,6 +1,6 @@
 /* Service worker de «Asistencia y valoración»: guarda la aplicación para usarla sin conexión.
    Si cambias algún archivo, sube el número de versión para que los equipos descarguen la nueva. */
-const VERSION = 'asistencia-v1';
+const VERSION = 'asistencia-v2';
 const ARCHIVOS = ['./', './index.html', './manifest.json', './icono-512.png'];
 
 self.addEventListener('install', evento => {
