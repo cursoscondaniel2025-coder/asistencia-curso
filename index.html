@@ -10,194 +10,193 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Asistencia">
 <title>Asistencia y valoración</title>
-<meta name="claude:search" content="Aplicación para registrar la asistencia y la valoración de una sesión formativa. El formador escribe el curso, la fecha y la lista de participantes; cada participante marca si asiste, puntúa la sesión de 1 a 5 y puede dejar un comentario. Arriba se muestra un resumen con el porcentaje de asistencia, la valoración media y un gráfico de barras con la nota de cada participante, y el registro se descarga en Excel y puede enviarse a una hoja de Google Sheets. Diseño limpio en verde y naranja con botones grandes, parecido a una hoja de firmas o una encuesta de satisfacción.">
+<meta name="claude:search" content="Aplicación para que los alumnos confirmen su asistencia, valoren cada sesión de un curso de 1 a 5 y escriban sus dudas al final de la clase. El formador crea un enlace por sesión y recibe las respuestas en una hoja de Google con un resumen por sesión. Diseño limpio en verde y naranja con botones grandes, parecido a una encuesta de satisfacción.">
 <style>
 /* VOZ: clara y amable, de aula
-   IDEA: hoja de firmas y encuesta de satisfacción en una sola página
-   IMAGEN: el panel de resumen con dos cifras grandes y el reparto de notas
+   IDEA: la tarjeta de valoración que se rellena al salir de clase
+   IMAGEN: la cabecera verde con el curso y la sesión, y las cinco notas grandes
    COLOR Y TIPO: verde #2E7D32 dominante, naranja #E67E22 de acento, blanco; Verdana
-   DISPOSICIÓN: una columna; resumen arriba, datos de la sesión, participantes */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1a10);--soft:light-dark(#eef6ee,#16251a);--card:light-dark(#ffffff,#132016);--ink:light-dark(#1b241c,#e8f0e8);--mut:light-dark(#525d53,#a9b8aa);--line:light-dark(#cfdecf,#2d4231);--g:#2E7D32;--gt:light-dark(#2E7D32,#7cc47f);--o:#E67E22;--ot:light-dark(#a65411,#f0a35e);--osoft:light-dark(#fdf0e3,#2e2013)}
+   DISPOSICIÓN: una columna estrecha, pensada para el móvil */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1a10);--soft:light-dark(#eef6ee,#16251a);--card:light-dark(#ffffff,#132016);--ink:light-dark(#1b241c,#e8f0e8);--mut:light-dark(#525d53,#a9b8aa);--line:light-dark(#cfdecf,#2d4231);--g:#2E7D32;--gt:light-dark(#2E7D32,#7cc47f);--o:#E67E22;--ot:light-dark(#a65411,#f0a35e);--osoft:light-dark(#fdf0e3,#2e2013);--err:light-dark(#b3261e,#ff8a80)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Verdana,Geneva,sans-serif;overflow-x:clip}
 h1,h2,h3{font-weight:bold;line-height:1.15;margin:0;text-wrap:balance}
-.wrap{max-width:880px;margin:0 auto;padding:0 max(4vw,14px)}
+.wrap{max-width:640px;margin:0 auto;padding:0 max(4vw,14px)}
 button,input,textarea{font:inherit;color:inherit}
-button{cursor:pointer;min-height:48px;border-radius:12px;border:2px solid transparent;padding:10px 18px;font-weight:bold;font-size:16px}
-button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--o);outline-offset:2px}
+button,.btn{cursor:pointer;min-height:52px;border-radius:12px;border:2px solid transparent;padding:12px 20px;font-weight:bold;font-size:17px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+button:focus-visible,.btn:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--o);outline-offset:2px}
 .bg{background:var(--g);color:#fff}.bo{background:var(--card);border-color:var(--g);color:var(--gt)}
 .small{font-size:13px;color:var(--mut)}
+[hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
 <style>
-header{background:var(--g);color:#fff;padding:22px 0 84px}
-header h1{font-size:clamp(24px,5vw,34px)}
-header p{margin:6px 0 0;opacity:.92}
-.sum{margin-top:-64px;background:var(--card);border:2px solid var(--line);border-radius:20px;padding:clamp(16px,3vw,28px);box-shadow:0 10px 30px rgb(0 0 0/.12)}
-.sum h2{font-size:20px;color:var(--gt)}
-.sum .meta{margin:4px 0 16px;color:var(--mut)}
-.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.kpi{background:var(--soft);border-radius:16px;padding:16px}
-.kpi.o{background:var(--osoft)}
-.kpi b{display:block;font-size:clamp(34px,8vw,52px);line-height:1.05;color:var(--gt);white-space:nowrap}
-.kpi.o b{color:var(--ot)}
-.kpi span{display:block;font-size:14px;color:var(--mut)}
-.bar{height:12px;border-radius:6px;background:var(--line);margin:10px 0 6px;overflow:hidden}
-.bar i{display:block;height:100%;background:var(--g);border-radius:6px;transition:width .4s}
-.dist{margin-top:16px;display:grid;gap:6px}
-.dr{display:grid;grid-template-columns:5.5em minmax(0,1fr) 2.5em;gap:8px;align-items:center;font-size:14px}
-.dr .t{height:14px;background:var(--line);border-radius:7px;overflow:hidden}.dr .t i{display:block;height:100%;background:var(--o)}
-.dr em{font-style:normal;text-align:right}
-.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
-@media(max-width:600px){.kpis{grid-template-columns:minmax(0,1fr)}}
-.porp{margin-top:22px;border-top:2px solid var(--line);padding-top:16px}
-.porp h3{font-size:17px;color:var(--gt)}.porp>p{margin:4px 0 12px;font-size:14px;color:var(--mut)}
-.pr{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 4.6em;gap:10px;align-items:center;padding:5px 0;font-size:14px}
-.pr span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pr .t{position:relative;height:22px;background:var(--soft);border-radius:6px;overflow:hidden}
-.pr .t i{display:block;height:100%;background:var(--o);border-radius:6px;transition:width .4s}
-.pr .t u{position:absolute;top:0;bottom:0;width:0;border-left:2px dashed var(--gt)}
-.pr em{font-style:normal;text-align:right;white-space:nowrap;font-weight:bold;color:var(--ot)}
-.pr.sv em{font-weight:normal;color:var(--mut);font-size:13px}
-.ejes{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 4.6em;gap:10px;font-size:13px;color:var(--mut)}
-.ejes div{display:flex;justify-content:space-between}
-@media(max-width:480px){.pr,.ejes{grid-template-columns:minmax(0,6.5em) minmax(0,1fr) 4.2em;gap:8px}}
+header{background:var(--g);color:#fff;padding:22px 0 26px}
+header .k{font-size:14px;opacity:.9;margin:0 0 4px}
+header h1{font-size:clamp(24px,6vw,32px)}
+header .s{margin:8px 0 0;font-size:16px;opacity:.95}
+main{padding:22px 0 40px}
+.card{border:2px solid var(--line);border-radius:18px;background:var(--card);padding:clamp(16px,4vw,24px);margin-bottom:18px}
+.card h2{font-size:20px;color:var(--gt)}
+.card>p{margin:6px 0 14px;color:var(--mut)}
+.elige{display:grid;gap:14px}
+.elige a{display:block;text-decoration:none;color:inherit;border:2px solid var(--g);border-radius:18px;padding:20px;background:var(--soft)}
+.elige a.o{border-color:var(--o);background:var(--osoft)}
+.elige b{display:block;font-size:20px;color:var(--gt)}.elige a.o b{color:var(--ot)}
+.elige span{color:var(--mut)}
 </style>
-<header><div class="wrap"><h1>Asistencia y valoración del curso</h1><p>Registro de la sesión · DAPEN Centro de Estudios</p></div></header>
+<header><div class="wrap">
+  <p class="k">DAPEN Centro de Estudios</p>
+  <h1 id="hTitulo">Valoración de la sesión</h1>
+  <p class="s" id="hSub">Asistencia, valoración y dudas</p>
+</div></header>
 <main class="wrap">
-<section class="sum" aria-live="polite">
-  <h2 id="sCurso">Curso sin nombre</h2>
-  <p class="meta" id="sFecha"></p>
-  <div class="kpis">
-    <div class="kpi"><span>Asistencia</span><b id="kPct">—</b><div class="bar"><i id="kBar" style="width:0"></i></div><span id="kAsis">Sin participantes</span></div>
-    <div class="kpi o"><span>Valoración media</span><b id="kMed">—</b><span id="kVal">Sin valoraciones todavía</span></div>
+
+<section id="vInicio" hidden>
+  <div class="elige">
+    <a href="#alumno"><b>Soy alumno o alumna</b><span>Confirmo mi asistencia, valoro la sesión y escribo mis dudas.</span></a>
+    <a href="#formador" class="o"><b>Soy formador</b><span>Preparo el enlace de la sesión para enviarlo a los alumnos.</span></a>
   </div>
-  <div class="dist" id="dist"></div>
-  <div class="porp" id="porp" hidden>
-    <h3>Valoración de cada participante</h3>
-    <p id="porpTxt"></p>
-    <div id="porpBars"></div>
-    <div class="ejes" aria-hidden="true"><span></span><div><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div><span></span></div>
-  </div>
-  <div class="acts"><button class="bg" id="bExcel" hidden>Descargar en Excel</button><button class="bg" id="bCopiar">Copiar resumen</button><button class="bo" id="bNueva">Nueva sesión</button></div>
-  <p class="small" id="msgCopia" role="status"></p>
-  <textarea id="copiaManual" hidden readonly rows="8" style="width:100%"></textarea>
+  <p class="small" style="margin-top:16px">Si tu formador te ha enviado un enlace, ábrelo directamente: el curso y la sesión ya aparecerán rellenados.</p>
 </section>
 
 <style>
-.blk{margin:28px 0;padding:clamp(16px,3vw,24px);border:2px solid var(--line);border-radius:18px;background:var(--card)}
-.blk h2{font-size:20px;color:var(--gt);margin-bottom:4px}
-.blk h2+p{margin:0 0 14px;color:var(--mut)}
-.fl{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:14px}
-label.f{display:block;font-weight:bold;color:var(--ot)}
-label.f input,label.f textarea,.add input{display:block;width:100%;margin-top:6px;font-size:16px;font-weight:normal;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:12px;min-height:48px}
-.lista{margin-top:14px}
-.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
-.aviso{margin-top:12px;padding:10px 14px;border-left:5px solid var(--o);background:var(--osoft);border-radius:8px;font-size:14px}
-@media(max-width:600px){.fl{grid-template-columns:minmax(0,1fr)}}
-</style>
-<section class="blk" aria-labelledby="tDatos">
-  <h2 id="tDatos">1. Datos de la sesión</h2>
-  <p>Lo rellena el formador antes de empezar.</p>
-  <div class="fl">
-    <label class="f">Nombre del curso<input id="iCurso" type="text" maxlength="120" placeholder="Por ejemplo: IA aplicada a la oficina" autocomplete="off"></label>
-    <label class="f">Fecha<input id="iFecha" type="date"></label>
-  </div>
-  <label class="f lista">Lista de participantes (un nombre por línea)<textarea id="iLista" rows="5" placeholder="Ana García&#10;Luis Martínez&#10;Marta Ruiz"></textarea></label>
-  <div class="btns"><button class="bg" id="bCargar">Añadir a la lista</button><button class="bo" id="bEjemplo">Cargar ejemplo</button></div>
-  <p class="aviso">Solo se pide el nombre. No escribas correos, teléfonos, DNI ni otros datos personales.</p>
-  <p class="small" id="msgLista" role="status"></p>
-</section>
-
-<style>
-.ph{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-.cnt{font-size:14px;color:var(--mut)}
-.parts{display:grid;gap:14px;margin-top:10px}
-.p{border:2px solid var(--line);border-radius:16px;padding:16px;background:var(--bg)}
-.p.si{border-color:var(--g)}.p.no{border-color:var(--line);opacity:.85}
-.p h3{font-size:18px;overflow-wrap:anywhere}
-.del{background:transparent;color:var(--mut);border-color:var(--line);font-size:14px;min-height:44px;padding:6px 12px}
-.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
-.seg button{min-height:56px;font-size:17px;background:var(--card);border-color:var(--line);color:var(--ink)}
-.seg button[data-a=si][aria-pressed=true]{background:var(--g);border-color:var(--g);color:#fff}
-.seg button[data-a=no][aria-pressed=true]{background:#5f6b60;border-color:#5f6b60;color:#fff}
-.val{margin-top:14px}
-.val p{margin:0 0 8px;font-weight:bold;color:var(--ot)}
+label.f{display:block;font-weight:bold;color:var(--ot);margin-top:16px}
+label.f:first-child{margin-top:0}
+label.f input,label.f textarea{display:block;width:100%;margin-top:6px;font-size:16px;font-weight:normal;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:12px;min-height:50px}
+label.f textarea{min-height:110px;resize:vertical}
+label.f em{font-style:normal;font-weight:normal;color:var(--mut);font-size:14px}
+.ayuda{display:block;font-weight:normal;font-size:13px;color:var(--mut);margin-top:4px}
+.check{display:flex;gap:12px;align-items:flex-start;margin-top:18px;padding:14px;border:2px solid var(--line);border-radius:14px;cursor:pointer;font-weight:bold}
+.check input{width:26px;height:26px;margin:0;flex:none;accent-color:#2E7D32}
+.check:has(input:checked){border-color:var(--g);background:var(--soft)}
+.nota{margin-top:20px}
+.nota>p{margin:0 0 8px;font-weight:bold;color:var(--ot)}
 .stars{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
-.stars button{min-height:56px;padding:6px 0;font-size:18px;background:var(--card);border-color:var(--o);color:var(--ot)}
+.stars button{min-height:64px;padding:6px 0;font-size:19px;background:var(--card);border-color:var(--o);color:var(--ot);flex-direction:column}
 .stars button[aria-pressed=true]{background:var(--o);color:#1d1003}
-.stars button small{display:block;font-size:12px;font-weight:normal}
-.val .leyenda{display:none;margin:8px 0 0;font-size:13px;font-weight:normal;color:var(--mut)}
-@media(max-width:480px){.stars button small{display:none}.val .leyenda{display:block}}
-.p textarea{display:block;width:100%;margin-top:6px;font-size:16px;border:2px solid var(--line);border-radius:12px;padding:10px;background:var(--card);min-height:70px;resize:vertical}
-.vacio{padding:24px;text-align:center;color:var(--mut);border:2px dashed var(--line);border-radius:16px}
+.stars small{display:block;font-size:12px;font-weight:normal}
+.nota>p.leyenda{display:none;margin:8px 0 0;font-size:13px;font-weight:normal;color:var(--mut)}
+@media(max-width:480px){.stars small{display:none}.nota>p.leyenda{display:block}}
+.err{color:var(--err);font-size:14px;font-weight:bold;margin:6px 0 0}
+.priv{margin-top:18px;padding:10px 14px;border-left:5px solid var(--o);background:var(--osoft);border-radius:8px;font-size:14px}
+.enviar{width:100%;margin-top:18px;font-size:19px;min-height:58px}
+.ok{text-align:center}
+.ok .tick{width:72px;height:72px;margin:4px auto 12px;border-radius:50%;background:var(--g);color:#fff;display:grid;place-items:center;font-size:40px;font-weight:bold}
+.ok h2{font-size:24px}
+.ok p{color:var(--mut)}
 </style>
-<section class="blk" aria-labelledby="tPart">
-  <div class="ph"><h2 id="tPart">2. Participantes</h2><span class="cnt" id="cnt"></span></div>
-  <p>Cada participante pulsa «Asiste» y puntúa la sesión de 1 (muy mala) a 5 (excelente). El comentario es voluntario.</p>
-  <div class="parts" id="parts"></div>
+<section id="vAlumno" hidden>
+  <form class="card" id="fAlumno" novalidate>
+    <div id="datosSesion" hidden>
+      <label class="f">Curso<input id="aCurso" type="text" maxlength="120" autocomplete="off" placeholder="Nombre del curso"></label>
+      <label class="f">Sesión<input id="aSesion" type="text" maxlength="60" autocomplete="off" placeholder="Por ejemplo: Sesión 3"></label>
+    </div>
+    <label class="f">Nombre y apellidos<input id="aNombre" type="text" maxlength="80" autocomplete="name" placeholder="Escribe tu nombre"></label>
+    <p class="err" id="eNombre" hidden>Escribe tu nombre y apellidos.</p>
+    <label class="check"><input type="checkbox" id="aAsiste"><span>Confirmo que he asistido a esta sesión</span></label>
+    <p class="err" id="eAsiste" hidden>Marca la casilla para confirmar tu asistencia.</p>
+    <div class="nota">
+      <p id="tNota">¿Qué nota le das a la sesión?</p>
+      <div class="stars" role="group" aria-labelledby="tNota" id="stars"></div>
+      <p class="leyenda">1 = muy mala · 2 = mejorable · 3 = correcta · 4 = buena · 5 = excelente</p>
+      <p class="err" id="eNota" hidden>Elige una nota del 1 al 5.</p>
+    </div>
+    <label class="f" style="margin-top:20px">¿Qué dudas te han quedado de esta sesión?<textarea id="aDudas" maxlength="1000" placeholder="Escribe lo que no te ha quedado claro o lo que te gustaría repasar en la próxima clase."></textarea><span class="ayuda">Si no tienes dudas, puedes dejarlo en blanco.</span></label>
+    <label class="f">Comentario o sugerencia <em>(opcional)</em><textarea id="aCom" maxlength="500" placeholder="¿Algo que quieras añadir?"></textarea></label>
+    <p class="priv">Solo se pide tu nombre. Tu respuesta la verá únicamente el formador.</p>
+    <p class="err" id="eSesion" hidden>Falta el nombre del curso o de la sesión. Pide el enlace a tu formador.</p>
+    <button class="bg enviar" type="submit">Enviar valoración</button>
+  </form>
+  <div class="card ok" id="okAlumno" hidden>
+    <div class="tick" aria-hidden="true">✓</div>
+    <h2 id="okTit">¡Gracias!</h2>
+    <p id="okTxt">Tu valoración se ha enviado al formador.</p>
+    <button class="bo" id="bModificar" type="button">Modificar mi respuesta</button>
+  </div>
 </section>
 
 <style>
-.coms{display:grid;gap:10px;padding:0;margin:0;list-style:none}
-.coms li{background:var(--soft);border-radius:12px;padding:12px 14px}
-.coms b{color:var(--gt)}
-.toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:#1b241c;color:#fff;border-radius:14px;padding:10px 12px 10px 18px;display:flex;gap:12px;align-items:center;max-width:calc(100vw - 24px);box-shadow:0 8px 24px rgb(0 0 0/.25)}
-.toast[hidden]{display:none}
-.toast button{background:var(--o);color:#1d1003;min-height:44px}
-footer{padding:20px 0 90px;text-align:center}
+.linkbox{margin-top:16px;padding:16px;border-radius:14px;background:var(--soft)}
+.linkbox input{width:100%;font-size:14px;padding:10px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.acts>*{flex:1 1 200px}
+.fl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 14px}
+@media(max-width:520px){.fl{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="vFormador" hidden>
+  <form class="card" id="fFormador" novalidate>
+    <h2>Enlace de la sesión</h2>
+    <p>Escribe el curso y la sesión. Envía el enlace a los alumnos al final de la clase.</p>
+    <label class="f">Curso<input id="fCurso" type="text" maxlength="120" autocomplete="off" placeholder="Por ejemplo: Claude para la gestión de obras"></label>
+    <div class="fl">
+      <label class="f">Sesión<input id="fSesion" type="text" maxlength="60" autocomplete="off" placeholder="Por ejemplo: Sesión 3"></label>
+      <label class="f">Fecha<input id="fFecha" type="date"></label>
+    </div>
+    <p class="err" id="eFormador" hidden>Escribe el curso y la sesión.</p>
+    <button class="bg enviar" type="submit">Crear enlace</button>
+    <div class="linkbox" id="linkbox" hidden>
+      <label class="small" for="fEnlace">Enlace para los alumnos</label>
+      <input id="fEnlace" readonly>
+      <div class="acts">
+        <button class="bg" type="button" id="bCopiarEnlace">Copiar enlace</button>
+        <button class="bo" type="button" id="bCopiarMensaje">Copiar mensaje</button>
+        <a class="btn bo" id="aProbar" target="_blank" rel="noopener">Ver como alumno</a>
+      </div>
+      <p class="small" id="msgCopia" role="status"></p>
+      <textarea id="copiaManual" hidden readonly rows="5" style="width:100%"></textarea>
+    </div>
+  </form>
+  <div class="card">
+    <h2>Resultados</h2>
+    <p>Las respuestas llegan a tu hoja de Google. En la pestaña «Resumen por sesión» verás la nota media, el número de respuestas y todas las dudas de cada sesión.</p>
+    <a class="btn bo" id="aHoja" target="_blank" rel="noopener" style="width:100%">Abrir la hoja de resultados</a>
+  </div>
+  <p class="small"><a href="#alumno" style="color:var(--gt)">Ir a la pantalla del alumno</a></p>
+</section>
+
+</main>
+<style>
+footer{padding:10px 0 40px;text-align:center}
 #sync{display:block;margin-bottom:6px;font-weight:bold;color:var(--gt)}#sync.pend{color:var(--ot)}#sync:empty{display:none}
 </style>
-<section class="blk" aria-labelledby="tCom">
-  <h2 id="tCom">3. Comentarios recibidos</h2>
-  <ul class="coms" id="coms"></ul>
-</section>
-<footer class="small"><span id="sync" role="status"></span><span id="avisoLocal">Los datos se guardan solo en este dispositivo y en este navegador.</span><br>DAPEN Centro de Estudios · www.dapencentroestudios.com</footer>
-</main>
-<div class="toast" id="toast" hidden role="status"><span id="tTxt"></span><button id="tBtn">Deshacer</button></div>
+<footer class="small"><span id="sync" role="status"></span>DAPEN Centro de Estudios · www.dapencentroestudios.com</footer>
 
 <script>
 {
-const KEY='dapen-asistencia-v1';
 const $=id=>document.getElementById(id);
-const hoy=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fmt=(n,d)=>n.toLocaleString('es-ES',{minimumFractionDigits:d,maximumFractionDigits:d});
-const MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
-const fechaLarga=f=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(f||'');return m?(+m[3])+' de '+MESES[+m[2]-1]+' de '+m[1]:'Sin fecha'};
-const ETIQ=['','Muy mala','Mejorable','Correcta','Buena','Excelente'];
-
-let st={curso:'',fecha:hoy(),parts:[],sig:1};
-try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.parts))st=Object.assign(st,s)}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
-const nuevoId=()=>{try{return crypto.randomUUID()}catch(e){return Date.now().toString(36)+Math.random().toString(36).slice(2)}};
-if(!st.sesion){st.sesion=nuevoId();save()}
-
-/* Envío a Google Sheets: pega aquí la dirección de la aplicación web de Apps Script */
 const SHEETS_URL='https://script.google.com/macros/s/AKfycbzzkhYls7afBEgU4eY5DjZgjRbvIrysT5Tg9Bfwk9P4Jdtdp5ow6x5Kz1LVIlS4f7tb/exec';
-const OUT='dapen-asistencia-pendientes-v1';
-let pend={};try{pend=JSON.parse(localStorage.getItem(OUT))||{}}catch(e){}
-const savePend=()=>{try{localStorage.setItem(OUT,JSON.stringify(pend))}catch(e){}};
-const registro=(p,elim)=>({clave:st.sesion+'-'+p.id,curso:st.curso.trim(),fecha:st.fecha,nombre:p.nombre,
-  asistencia:p.asiste===true?'Asiste':p.asiste===false?'No asiste':'Sin marcar',
-  nota:p.asiste===true&&p.nota?p.nota:'',comentario:p.asiste===true?(p.com||'').trim():'',eliminado:!!elim});
+const HOJA_URL='https://docs.google.com/spreadsheets/d/1P4RzdZkafeORaFo_jxX_fzvcsN3YYnxnL5KFySopu0Q/edit';
+const ETIQ=['','Muy mala','Mejorable','Correcta','Buena','Excelente'];
+const MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const hoy=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fechaLarga=f=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(f||'');return m?(+m[3])+' de '+MESES[+m[2]-1]+' de '+m[1]:''};
+const limpio=s=>String(s||'').replace(/\s+/g,' ').trim();
+const leer=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
+const guardar=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+
+/* Datos de la sesión: vienen en el enlace (?curso=...&sesion=...&fecha=...) */
+const q=new URLSearchParams(location.search);
+const sesionEnlace={curso:limpio(q.get('curso')).slice(0,120),sesion:limpio(q.get('sesion')).slice(0,60),fecha:/^\d{4}-\d{2}-\d{2}$/.test(q.get('fecha')||'')?q.get('fecha'):''};
+const tieneEnlace=!!(sesionEnlace.curso&&sesionEnlace.sesion);
+
+/* ---------- Envío a Google Sheets con cola sin conexión ---------- */
+const OUT='dapen-valoraciones-pendientes-v2';
+let pend=leer(OUT,{});
+const savePend=()=>guardar(OUT,pend);
 let tEnv,enviando=false;
-function programar(ms){clearTimeout(tEnv);tEnv=setTimeout(enviar,ms==null?1500:ms)}
-function encolar(p,elim){if(!SHEETS_URL)return;const x=registro(p,elim);pend[x.clave]=x;savePend();estadoSync();programar()}
+function programar(ms){clearTimeout(tEnv);tEnv=setTimeout(enviar,ms==null?300:ms)}
 function estadoSync(){
-  const el=$('sync');if(!el)return;
-  if(!SHEETS_URL){el.textContent='';return}
-  $('avisoLocal').textContent='Las respuestas también se envían a la hoja de cálculo del formador.';
-  const n=Object.keys(pend).length;el.classList.toggle('pend',n>0);
-  el.textContent=n?`${n} ${n===1?'cambio pendiente':'cambios pendientes'} de enviar a Google Sheets${navigator.onLine?'':' (sin conexión: se enviarán al volver internet)'}`:'Datos enviados a Google Sheets.';
+  const n=Object.keys(pend).length,el=$('sync');el.classList.toggle('pend',n>0);
+  el.textContent=n?`${n===1?'1 respuesta pendiente':n+' respuestas pendientes'} de enviar${navigator.onLine?'':' (sin conexión: se enviará al volver internet)'}`:'';
 }
 async function enviar(){
-  if(!SHEETS_URL||enviando)return;
-  const lote=Object.values(pend).slice(0,200);
+  if(enviando)return;
+  const lote=Object.values(pend).slice(0,100);
   if(!lote.length||!navigator.onLine){estadoSync();return}
   enviando=true;let ok=false;
   try{await fetch(SHEETS_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({registros:lote})});ok=true;
@@ -209,187 +208,87 @@ window.addEventListener('online',()=>enviar());
 window.addEventListener('offline',estadoSync);
 setInterval(enviar,60000);
 
-/* Cálculos: asistencia = presentes / total inscritos; media = solo notas de quienes asisten */
-function calc(parts){
-  const total=parts.length,pres=parts.filter(p=>p.asiste===true).length,aus=parts.filter(p=>p.asiste===false).length;
-  const notas=parts.filter(p=>p.asiste===true&&Number.isInteger(p.nota)&&p.nota>=1&&p.nota<=5).map(p=>p.nota);
-  const dist=[0,0,0,0,0,0];notas.forEach(n=>dist[n]++);
-  return{total,pres,aus,sin:total-pres-aus,pct:total?pres/total*100:null,media:notas.length?notas.reduce((a,b)=>a+b,0)/notas.length:null,nval:notas.length,dist};
+/* Clave estable: el mismo alumno en la misma sesión actualiza su fila en vez de duplicarla */
+const norm=s=>limpio(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+function huella(s){let a=0x811c9dc5,b=0x9747b28c;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,16777619)>>>0;b=Math.imul(b^c,2246822507)>>>0}return a.toString(16).padStart(8,'0')+b.toString(16).padStart(8,'0')}
+
+/* ---------- Vistas ---------- */
+function vista(){
+  const h=location.hash.slice(1);
+  const v=tieneEnlace&&h!=='formador'?'alumno':(h==='alumno'||h==='formador'?h:'inicio');
+  $('vInicio').hidden=v!=='inicio';$('vAlumno').hidden=v!=='alumno';$('vFormador').hidden=v!=='formador';
+  if(v==='alumno'){
+    const s=tieneEnlace?sesionEnlace:{curso:limpio($('aCurso').value),sesion:limpio($('aSesion').value),fecha:hoy()};
+    $('hTitulo').textContent=s.curso||'Valoración de la sesión';
+    $('hSub').textContent=[s.sesion,fechaLarga(s.fecha||hoy())].filter(Boolean).join(' · ')||'Asistencia, valoración y dudas';
+    $('datosSesion').hidden=tieneEnlace;
+  }else if(v==='formador'){$('hTitulo').textContent='Panel del formador';$('hSub').textContent='Enlace de la sesión y resultados'}
+  else{$('hTitulo').textContent='Valoración de la sesión';$('hSub').textContent='Asistencia, valoración y dudas'}
+  scrollTo(0,0);
 }
-window.__calc=calc;
+window.addEventListener('hashchange',vista);
 
-function resumen(){
-  const r=calc(st.parts);
-  $('sCurso').textContent=st.curso.trim()||'Curso sin nombre';
-  $('sFecha').textContent=fechaLarga(st.fecha);
-  $('kPct').textContent=r.pct===null?'—':fmt(r.pct,0)+' %';
-  $('kBar').style.width=(r.pct||0)+'%';
-  $('kAsis').textContent=r.total?`${r.pres} de ${r.total} presentes · ${r.aus} ${r.aus===1?'ausente':'ausentes'} · ${r.sin} sin marcar`:'Sin participantes';
-  $('kMed').textContent=r.media===null?'—':fmt(r.media,1)+' / 5';
-  $('kVal').textContent=r.nval?`${r.nval} ${r.nval===1?'valoración':'valoraciones'} de ${r.pres} ${r.pres===1?'asistente':'asistentes'}`:'Sin valoraciones todavía';
-  const mx=Math.max(1,...r.dist);
-  $('dist').innerHTML=r.nval?[5,4,3,2,1].map(n=>`<div class="dr"><span>${'★'.repeat(n)}</span><div class="t"><i style="width:${r.dist[n]/mx*100}%"></i></div><em>${r.dist[n]}</em></div>`).join(''):'';
-  $('porp').hidden=!r.total;
-  if(r.total){
-    $('porpTxt').textContent=r.media===null?'Las barras aparecen cuando alguien puntúa la sesión.':`La línea discontinua marca la media de la sesión (${fmt(r.media,1)}).`;
-    const ml=r.media===null?'':`<u style="left:${r.media/5*100}%"></u>`;
-    $('porpBars').innerHTML=st.parts.map(p=>{
-      const tiene=p.asiste===true&&p.nota>=1&&p.nota<=5;
-      const est=p.asiste===false?'No asiste':p.asiste===true?'Sin nota':'Sin marcar';
-      return `<div class="pr${tiene?'':' sv'}" role="img" aria-label="${esc(p.nombre)}: ${tiene?p.nota+' sobre 5':est}"><span title="${esc(p.nombre)}">${esc(p.nombre)}</span><div class="t"><i style="width:${tiene?p.nota/5*100:0}%"></i>${ml}</div><em>${tiene?p.nota+' / 5':est}</em></div>`;
-    }).join('');
-  }
-  $('cnt').textContent=r.total?`${r.total} ${r.total===1?'participante':'participantes'}`:'';
-  const cs=st.parts.filter(p=>p.asiste===true&&p.com&&p.com.trim());
-  $('coms').innerHTML=cs.length?cs.map(p=>`<li><b>${esc(p.nombre)}</b>${p.nota?` · ${'★'.repeat(p.nota)}`:''}<br>${esc(p.com.trim())}</li>`).join(''):'<li class="small">Todavía no hay comentarios.</li>';
-}
+/* ---------- Alumno ---------- */
+let nota=null;
+$('stars').innerHTML=[1,2,3,4,5].map(n=>`<button type="button" data-n="${n}" aria-pressed="false" aria-label="${n}: ${ETIQ[n]}">${n} ★<small>${ETIQ[n]}</small></button>`).join('');
+const pintarNota=()=>document.querySelectorAll('#stars button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.n===nota)));
+$('stars').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;nota=+b.dataset.n;pintarNota();$('eNota').hidden=true});
+$('aNombre').value=leer('dapen-alumno-nombre','');
+const previa=leer('dapen-alumno-ultima',null);
+if(!tieneEnlace&&previa){$('aCurso').value=previa.curso||'';$('aSesion').value=previa.sesion||''}
+['aCurso','aSesion'].forEach(id=>$(id).addEventListener('input',vista));
+$('aNombre').addEventListener('input',()=>$('eNombre').hidden=true);
+$('aAsiste').addEventListener('change',()=>$('eAsiste').hidden=true);
 
-function tarjeta(p){
-  const si=p.asiste===true,no=p.asiste===false;
-  return `<article class="p ${si?'si':no?'no':''}" data-id="${p.id}">
-  <div class="ph"><h3>${esc(p.nombre)}</h3><button class="del" data-a="del" aria-label="Quitar a ${esc(p.nombre)}">Quitar</button></div>
-  <div class="seg" role="group" aria-label="Asistencia de ${esc(p.nombre)}"><button data-a="si" aria-pressed="${si}">✓ Asiste</button><button data-a="no" aria-pressed="${no}">✗ No asiste</button></div>
-  ${si?`<div class="val"><p>¿Qué nota le das a la sesión?</p><div class="stars" role="group" aria-label="Valoración de 1 a 5">${[1,2,3,4,5].map(n=>`<button data-a="nota" data-n="${n}" aria-pressed="${p.nota===n}" aria-label="${n}: ${ETIQ[n]}">${n} ★<small>${ETIQ[n]}</small></button>`).join('')}</div><p class="leyenda">1 = muy mala · 2 = mejorable · 3 = correcta · 4 = buena · 5 = excelente</p>
-  <label class="f" style="margin-top:12px">Comentario (opcional)<textarea data-a="com" maxlength="300" placeholder="¿Qué te ha parecido la sesión?">${esc(p.com||'')}</textarea></label></div>`:''}
-</article>`;
-}
-function pintar(){
-  $('parts').innerHTML=st.parts.length?st.parts.map(tarjeta).join(''):'<div class="vacio">Aún no hay participantes. Escribe los nombres en el apartado 1 y pulsa «Añadir a la lista».</div>';
-  resumen();
-}
-
-let deshacer=null,tt;
-function aviso(txt,fn){$('tTxt').textContent=txt;deshacer=fn;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>{$('toast').hidden=true;deshacer=null},6000)}
-$('tBtn').addEventListener('click',()=>{if(deshacer)deshacer();$('toast').hidden=true;deshacer=null});
-
-function anadir(texto){
-  const nombres=texto.split(/\r?\n/).map(s=>s.replace(/\s+/g,' ').trim()).filter(Boolean);
-  const ya=new Set(st.parts.map(p=>p.nombre.toLowerCase()));let n=0,rep=0;
-  nombres.forEach(nm=>{nm=nm.slice(0,80);if(ya.has(nm.toLowerCase())){rep++;return}ya.add(nm.toLowerCase());const np={id:st.sig++,nombre:nm,asiste:null,nota:null,com:''};st.parts.push(np);encolar(np);n++});
-  save();pintar();
-  $('msgLista').textContent=(n?`Se han añadido ${n} ${n===1?'participante':'participantes'}.`:'No se ha añadido ningún nombre nuevo.')+(rep?` ${rep} ya ${rep===1?'estaba':'estaban'} en la lista.`:'');
-}
-
-$('iCurso').value=st.curso;$('iFecha').value=st.fecha;
-$('iCurso').addEventListener('input',e=>{st.curso=e.target.value;save();resumen();st.parts.forEach(p=>encolar(p))});
-$('iFecha').addEventListener('input',e=>{st.fecha=e.target.value;save();resumen();st.parts.forEach(p=>encolar(p))});
-$('bCargar').addEventListener('click',()=>{anadir($('iLista').value);$('iLista').value=''});
-$('bEjemplo').addEventListener('click',()=>anadir('Ana García\nLuis Martínez\nMarta Ruiz\nJorge Navarro\nLucía Pérez'));
-
-$('parts').addEventListener('click',e=>{
-  const b=e.target.closest('button[data-a]');if(!b)return;
-  const art=b.closest('.p'),p=st.parts.find(x=>x.id===+art.dataset.id);if(!p)return;
-  const a=b.dataset.a;
-  if(a==='si'){p.asiste=true}
-  else if(a==='no'){p.asiste=false;p.nota=null;p.com=''}
-  else if(a==='nota'){const n=+b.dataset.n;p.nota=p.nota===n?null:n}
-  else if(a==='del'){const i=st.parts.indexOf(p);st.parts.splice(i,1);save();pintar();encolar(p,true);aviso(`Se ha quitado a ${p.nombre}.`,()=>{st.parts.splice(i,0,p);save();pintar();encolar(p)});return}
-  save();encolar(p);const y=art.getBoundingClientRect().top;art.outerHTML=tarjeta(p);
-  const nuevo=document.querySelector(`.p[data-id="${p.id}"]`);window.scrollBy(0,nuevo.getBoundingClientRect().top-y);
-  const f=nuevo.querySelector(`button[data-a="${a}"]${a==='nota'?`[data-n="${b.dataset.n}"]`:''}`);if(f)f.focus();
-  resumen();
+$('fAlumno').addEventListener('submit',e=>{
+  e.preventDefault();
+  const s=tieneEnlace?sesionEnlace:{curso:limpio($('aCurso').value),sesion:limpio($('aSesion').value),fecha:hoy()};
+  const nombre=limpio($('aNombre').value).slice(0,80);
+  const fallos=[['eNombre',nombre.length<3],['eAsiste',!$('aAsiste').checked],['eNota',!nota],['eSesion',!s.curso||!s.sesion]];
+  fallos.forEach(([id,mal])=>$(id).hidden=!mal);
+  const primero=fallos.find(f=>f[1]);
+  if(primero){$(primero[0]).scrollIntoView({block:'center',behavior:'smooth'});return}
+  const r={clave:huella(norm(s.curso)+'|'+norm(s.sesion)+'|'+norm(nombre)),curso:s.curso,sesion:s.sesion,fecha:s.fecha||hoy(),
+    nombre,asistencia:'Confirmada',nota,dudas:$('aDudas').value.trim().slice(0,1000),comentario:$('aCom').value.trim().slice(0,500)};
+  pend[r.clave]=r;savePend();
+  guardar('dapen-alumno-nombre',nombre);
+  guardar('dapen-alumno-ultima',{curso:s.curso,sesion:s.sesion,nota,dudas:r.dudas,comentario:r.comentario,asiste:true});
+  $('fAlumno').hidden=true;$('okAlumno').hidden=false;
+  $('okTit').textContent=`¡Gracias, ${nombre.split(' ')[0]}!`;
+  $('okTxt').textContent=navigator.onLine?'Tu valoración se ha enviado al formador.':'No hay conexión. Tu valoración se enviará automáticamente en cuanto vuelva internet.';
+  estadoSync();enviar();scrollTo(0,0);
 });
-$('parts').addEventListener('input',e=>{
-  if(e.target.dataset.a!=='com')return;
-  const p=st.parts.find(x=>x.id===+e.target.closest('.p').dataset.id);if(p){p.com=e.target.value;save();resumen();encolar(p)}
-});
+$('bModificar').addEventListener('click',()=>{$('okAlumno').hidden=true;$('fAlumno').hidden=false;$('aNombre').focus()});
 
-$('bNueva').addEventListener('click',()=>{
-  const previo=JSON.parse(JSON.stringify(st));
-  st={curso:'',fecha:hoy(),parts:[],sig:1,sesion:nuevoId()};save();$('iCurso').value='';$('iFecha').value=st.fecha;pintar();
-  aviso('Se ha empezado una sesión nueva.',()=>{st=previo;save();$('iCurso').value=st.curso;$('iFecha').value=st.fecha;pintar()});
-});
-
-function textoResumen(){
-  const r=calc(st.parts);
-  const l=[`Curso: ${st.curso.trim()||'Sin nombre'}`,`Fecha: ${fechaLarga(st.fecha)}`,
-    `Asistencia: ${r.pct===null?'—':fmt(r.pct,0)+' %'} (${r.pres} de ${r.total} presentes; ${r.aus} ausentes; ${r.sin} sin marcar)`,
-    `Valoración media: ${r.media===null?'—':fmt(r.media,1)+' sobre 5'} (${r.nval} valoraciones)`,'','Participantes:'];
-  st.parts.forEach(p=>l.push(`- ${p.nombre}: ${p.asiste===true?'asiste':p.asiste===false?'no asiste':'sin marcar'}${p.nota?` · nota ${p.nota}`:''}${p.com&&p.com.trim()?` · «${p.com.trim()}»`:''}`));
-  return l.join('\n');
+/* Si el alumno ya respondió esta misma sesión en este dispositivo, se recupera su respuesta */
+if(tieneEnlace&&previa&&norm(previa.curso)===norm(sesionEnlace.curso)&&norm(previa.sesion)===norm(sesionEnlace.sesion)){
+  nota=previa.nota||null;pintarNota();$('aDudas').value=previa.dudas||'';$('aCom').value=previa.comentario||'';$('aAsiste').checked=!!previa.asiste;
 }
-$('bCopiar').addEventListener('click',async()=>{
-  const t=textoResumen();
-  try{await navigator.clipboard.writeText(t);$('msgCopia').textContent='Resumen copiado. Ya puedes pegarlo en Word, Excel o un correo.';$('copiaManual').hidden=true}
+
+/* ---------- Formador ---------- */
+const ultF=leer('dapen-formador-ultimo',{});
+$('fCurso').value=ultF.curso||'';$('fSesion').value='';$('fFecha').value=hoy();$('aHoja').href=HOJA_URL;
+let enlace='';
+$('fFormador').addEventListener('submit',e=>{
+  e.preventDefault();
+  const curso=limpio($('fCurso').value),sesion=limpio($('fSesion').value),fecha=$('fFecha').value||hoy();
+  $('eFormador').hidden=!!(curso&&sesion);if(!curso||!sesion)return;
+  guardar('dapen-formador-ultimo',{curso});
+  const p=new URLSearchParams({curso,sesion,fecha});
+  enlace=location.origin+location.pathname+'?'+p.toString();
+  $('fEnlace').value=enlace;$('aProbar').href=enlace;$('linkbox').hidden=false;$('msgCopia').textContent='';$('copiaManual').hidden=true;
+});
+async function copiar(t,okTxt){
+  try{await navigator.clipboard.writeText(t);$('msgCopia').textContent=okTxt;$('copiaManual').hidden=true}
   catch(e){$('copiaManual').value=t;$('copiaManual').hidden=false;$('copiaManual').select();$('msgCopia').textContent='No se ha podido copiar automáticamente. Selecciona el texto de abajo y cópialo.'}
+}
+$('bCopiarEnlace').addEventListener('click',()=>copiar(enlace,'Enlace copiado. Pégalo en el chat del curso, en un correo o en Teams.'));
+$('bCopiarMensaje').addEventListener('click',()=>{
+  const c=limpio($('fCurso').value),s=limpio($('fSesion').value);
+  copiar(`Hola:\n\nAntes de terminar, confirma tu asistencia y valora la ${s} del curso «${c}». Si te ha quedado alguna duda, escríbela y la repasaremos en la próxima clase.\n\n${enlace}\n\nSolo te llevará un minuto. ¡Gracias!`,'Mensaje copiado. Pégalo en el chat del curso, en un correo o en Teams.');
 });
 
-
-/* Generador de Excel (.xlsx) propio, sin bibliotecas externas */
-const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
-const crc32=b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};
-function zip(archivos){
-  const enc=new TextEncoder(),partes=[],central=[];let off=0;
-  const u16=n=>[n&255,(n>>>8)&255],u32=n=>[n&255,(n>>>8)&255,(n>>>16)&255,(n>>>24)&255];
-  archivos.forEach(([nombre,texto])=>{
-    const nb=enc.encode(nombre),d=enc.encode(texto),c=crc32(d);
-    const comun=[...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(c),...u32(d.length),...u32(d.length),...u16(nb.length),...u16(0)];
-    const loc=new Uint8Array([...u32(0x04034b50),...comun]);
-    partes.push(loc,nb,d);
-    central.push(new Uint8Array([...u32(0x02014b50),...u16(20),...comun,...u16(0),...u16(0),...u16(0),...u32(0),...u32(off)]),nb);
-    off+=loc.length+nb.length+d.length;
-  });
-  const tam=central.reduce((a,x)=>a+x.length,0);
-  const fin=new Uint8Array([...u32(0x06054b50),...u16(0),...u16(0),...u16(archivos.length),...u16(archivos.length),...u32(tam),...u32(off),...u16(0)]);
-  return new Blob([...partes,...central,fin],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
-}
-const xe=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'');
-function hojaXml(filas){
-  const col=i=>String.fromCharCode(65+i);
-  const rows=filas.map((f,r)=>`<row r="${r+1}">`+f.map((v,c)=>{
-    if(v===''||v==null)return'';const ref=col(c)+(r+1);
-    const est=(r===0||(f[0]==='Participante'&&r>0))?' s="1"':'';
-    return typeof v==='number'?`<c r="${ref}"${est}><v>${v}</v></c>`:`<c r="${ref}" t="inlineStr"${est}><is><t xml:space="preserve">${xe(v)}</t></is></c>`;
-  }).join('')+'</row>').join('');
-  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols><col min="1" max="1" width="28" customWidth="1"/><col min="2" max="2" width="14" customWidth="1"/><col min="3" max="3" width="18" customWidth="1"/><col min="4" max="4" width="60" customWidth="1"/></cols><sheetData>${rows}</sheetData></worksheet>`;
-}
-function crearXlsx(filas){
-  const ns='http://schemas.openxmlformats.org/';
-  return zip([
-    ['[Content_Types].xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="${ns}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`],
-    ['_rels/.rels',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="${ns}package/2006/relationships"><Relationship Id="rId1" Type="${ns}officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
-    ['xl/workbook.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="${ns}spreadsheetml/2006/main" xmlns:r="${ns}officeDocument/2006/relationships"><sheets><sheet name="Registro" sheetId="1" r:id="rId1"/></sheets></workbook>`],
-    ['xl/_rels/workbook.xml.rels',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="${ns}package/2006/relationships"><Relationship Id="rId1" Type="${ns}officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${ns}officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
-    ['xl/styles.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="${ns}spreadsheetml/2006/main"><fonts count="2"><font><sz val="10"/><name val="Verdana"/></font><font><b/><sz val="10"/><color rgb="FF2E7D32"/><name val="Verdana"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`],
-    ['xl/worksheets/sheet1.xml',hojaXml(filas)]
-  ]);
-}
-
-const nombreArchivo=()=>{
-  const base=('Registro asistencia '+(st.curso.trim()||'curso')+' '+(st.fecha||hoy())).normalize('NFC').replace(/[^\p{L}\p{N} ._-]/gu,'').replace(/\s+/g,' ').trim().slice(0,120);
-  return (base||'Registro asistencia')+'.xlsx';
-};
-function filasRegistro(){
-  const r=calc(st.parts);
-  const filas=[
-    ['Registro de asistencia y valoración'],[],
-    ['Curso',st.curso.trim()||'Sin nombre'],
-    ['Fecha',fechaLarga(st.fecha)],
-    ['Participantes',r.total],
-    ['Presentes',r.pres],['Ausentes',r.aus],['Sin marcar',r.sin],
-    ['Asistencia (%)',r.pct===null?'':Math.round(r.pct*10)/10],
-    ['Valoración media (1 a 5)',r.media===null?'':Math.round(r.media*100)/100],
-    ['Número de valoraciones',r.nval],[],
-    ['Participante','Asistencia','Valoración (1 a 5)','Comentario']
-  ];
-  st.parts.forEach(p=>filas.push([p.nombre,p.asiste===true?'Asiste':p.asiste===false?'No asiste':'Sin marcar',p.asiste===true&&p.nota?p.nota:'',p.asiste===true?(p.com||'').trim():'']));
-  return filas;
-}
-$('bExcel').hidden=false;
-$('bExcel').addEventListener('click',()=>{
-  const m=$('msgCopia');
-  if(!st.parts.length){m.textContent='Añade participantes antes de descargar el registro.';return}
-  try{
-    const url=URL.createObjectURL(crearXlsx(filasRegistro()));
-    const a=document.createElement('a');a.href=url;a.download=nombreArchivo();document.body.appendChild(a);a.click();a.remove();
-    setTimeout(()=>URL.revokeObjectURL(url),4000);
-    m.textContent='Registro descargado en Excel.';
-  }catch(e){m.textContent='No se ha podido generar el archivo de Excel.'}
-});
-
-pintar();
-estadoSync();enviar();
-
+vista();estadoSync();enviar();
 if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('./service-worker.js').catch(()=>{})})}
 }
 </script>
